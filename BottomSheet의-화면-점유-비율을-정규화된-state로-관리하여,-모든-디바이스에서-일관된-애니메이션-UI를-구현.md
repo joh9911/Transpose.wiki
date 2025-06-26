@@ -1,11 +1,23 @@
-## 구현 결과
-
-### 구현 시 고려했던 점
-- 시스템 네비게이션 바의 유무에 따른 레이아웃 대응
-- 다양한 화면 크기에서의 일관된 사용자 경험
-- 네비게이션 바 상태 변화에 따른 자연스러운 전환 효과
-- 접근성을 고려한 인터페이스 설계
+### 구현 결과
 
 | 시스템 네비게이션바가 있을 때 | 시스템 네비게이션바가 없을 때 |
 |--------|--------|
 | ![기능1 데모](https://github.com/user-attachments/assets/ac111949-653b-4f55-a962-c83639af0d74) | ![기능2 데모](https://github.com/user-attachments/assets/a8f89db2-4fe0-40b8-947c-4d5c439cae17) |
+
+### 문제 상황
+
+**BottomSheet의 RequiredOffset을 정규화된 값으로 변환하는 과정의 어려움**
+
+XML 기반 BottomSheet에서는 [`SlideOffset`](https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior.BottomSheetCallback#:~:text=bottom%20sheet%20view.-,slideOffset,-float%3A%20The%20new)이 드래그 상태를 정규화된 값으로 제공하여, 일관된 애니메이션 효과를 쉽게 구현할 수 있었습니다:
+- **-1**: Collapsed (완전히 접힌 상태)
+- **0**: PartiallyExpanded (중간 확장 상태)  
+- **1**: Expanded (완전히 펼쳐진 상태)
+
+
+하지만 Compose의 BottomSheet는 현재 화면에서 차지하는 위치를 픽셀 단위의 [`requiredOffset`](https://developer.android.com/reference/kotlin/androidx/compose/material3/SheetState#requireOffset()) 값으로만 제공하기 때문에, 기존 XML처럼 시트의 상태를 (-1, 0, 1)과 같은 정규화된 값으로 직접 사용할 수 없습니다.
+따라서 원하는 효과를 내기 위해서는 이 offset 값을 각 상태에 맞는 값으로 변환해주는 작업이 필요했습니다.
+
+특히 **PartiallyExpanded 상태(정규화 값 0)를 기준점으로 설정하는 것이 까다로웠습니다**. BottomSheet의 PartiallyExpanded 위치는 시스템 네비게이션 바 및 키보드 표시 유무에 따라 동적으로 변하기 때문에, 고정된 기준점으로 사용하기 어려웠습니다.
+
+
+
