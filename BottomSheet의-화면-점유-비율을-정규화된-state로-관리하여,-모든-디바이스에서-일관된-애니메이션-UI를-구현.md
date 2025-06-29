@@ -13,7 +13,7 @@ BottomSheet 내부 컴포넌트의 크기, 위치, 투명도(알파) 애니메�
 
 **BottomSheet의 RequiredOffset을 정규화된 값으로 변환하는 과정의 어려움**
 
-XML 기반 BottomSheet에서는 [`SlideOffset`](https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior.BottomSheetCallback#:~:text=bottom%20sheet%20view.-,slideOffset,-float%3A%20The%20new)이 드래그 상태를 정규화된 값으로 제공하여, 일관된 애니메이션 효과를 쉽게 구현할 수 있었습니다:
+XML 기반 BottomSheet에서는 드래그 상태를 정규화된 [`SlideOffset`](https://developer.android.com/reference/com/google/android/material/bottomsheet/BottomSheetBehavior.BottomSheetCallback#:~:text=bottom%20sheet%20view.-,slideOffset,-float%3A%20The%20new)값으로 제공하여, 일관된 애니메이션 효과를 쉽게 구현할 수 있었습니다:
 - **-1**: Collapsed (완전히 접힌 상태)
 - **0**: PartiallyExpanded (중간 확장 상태)  
 - **1**: Expanded (완전히 펼쳐진 상태)
