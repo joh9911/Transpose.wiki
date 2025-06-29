@@ -38,6 +38,7 @@
 <img width="640" alt="image (6)" src="https://github.com/user-attachments/assets/3400e0b1-d1dd-466e-999a-fe1f2b335134" />
 <img width="640" alt="image (6)" src="https://github.com/user-attachments/assets/d5ee471a-8c4b-4dce-85ee-023a2ba1a42d" />
 
+---
 
 ### 2. 검색 결과 캐싱 전략 도입 ([블로그 정리](https://joh9911-programming-note.tistory.com/entry/Android-11-Youtube-data-api-%ED%95%A0%EB%8B%B9%EB%9F%89-%EC%B5%9C%EC%A0%81%ED%99%94-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%BA%90%EC%8B%B1))
 
@@ -51,6 +52,7 @@
 #### 한계점:
 - 사용자 증가에 따라, 할당량 문제를 근본적으로 해결해주지 못했습니다.
 
+---
 
 ### 3. YouTube WebView 기반 검색 및 URL 가로채기를 통한 재생 방식 도입
 
@@ -71,6 +73,7 @@ https://github.com/user-attachments/assets/58860ab1-df3c-4472-9079-785e621b42e9
 
 - 플레이스토어 규정 위반으로 서비스 중단 위기에 직면했습니다.
 
+---
 
 ## 최종 해결책
 
