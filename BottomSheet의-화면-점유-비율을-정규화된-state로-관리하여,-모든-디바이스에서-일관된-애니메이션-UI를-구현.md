@@ -35,9 +35,9 @@ BottomSheet가 AppBar, BottomNavigationBar, 각 화면들과 상호작용해야 
 // MainScreen.kt - 전체 UI 구조 정의
 
 MainScreen(){
-Scaffold(BottomNavigation)
-└── BottomSheetScaffold(TopAppBar + BottomSheet)
-└── NavHost(Home/Library/Convert)
+└──Scaffold(BottomNavigation)
+   └── BottomSheetScaffold(TopAppBar + BottomSheet)
+       └── NavHost(Home/Library/Convert)
 }
 ```
 
