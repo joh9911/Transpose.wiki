@@ -76,13 +76,13 @@ https://github.com/user-attachments/assets/58860ab1-df3c-4472-9079-785e621b42e9
 ---
 
 ## 최종 해결책
-
 ### 오픈소스 전환 및 검증된 third-party 라이브러리 도입
-
 #### 특징:
 
 - [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) 라이브러리를 활용하여 데이터 로딩 방식을 전환하였습니다.
 - 라이브러리 문서를 참고하여, 검색·채널·플레이리스트·동영상 등 각 기능별로 커스텀 클래스를 구현해 적용했습니다.
+- > 📋 =**이전 프로젝트**: [Transpose_App](https://github.com/joh9911/Transpose_App) (XML 기반)
+
 
 #### 구현 예시:
 https://github.com/user-attachments/assets/eef5dad4-162e-401a-bec1-43665e515e88
