@@ -1,13 +1,3 @@
-## 구현 결과
-
-**화질 변경 기능 구현 및 버퍼링 병목 현상 해결**
-
-| 기존 방식(360p 고정) | 개선된 방식(화질 선택 가능) |
-|:--------------------:|:--------------------:|
-| ![기능1 데모](https://github.com/user-attachments/assets/ac111949-653b-4f55-a962-c83639af0d74) | ![기능2 데모](https://github.com/user-attachments/assets/a8f89db2-4fe0-40b8-947c-4d5c439cae17) |
-
----
-
 ## 문제 상황
 
 ### 기존 방식
@@ -323,7 +313,162 @@ private fun makeConnection(
 
 ```
 
+### 3. MediaSource.Factory 커스터마이징 및 위의 CustomHttpDataSource를 통한 MergingSource 생성
 
+```Kotlin
+
+/**
+ * CustomMediaSourceFactory 및 CustomHttpDataSource.Factory DI/생성 예시
+ * 
+ * - DI 환경(Hilt 등)에서 Provider 함수에서 CustomHttpDataSource.Factory 옵션 세팅
+ * - MediaSourceFactory 생성 시 인자로 전달하여 내부적으로 HTTP 요청 커스터마이징 적용
+ */
+ @Provides
+ @Singleton
+ fun provideCustomMediaSourceFactory(@ApplicationContext context: Context): CustomMediaSourceFactory {
+     val customHttpDataSource = CustomHttpDataSource.Factory()
+         .setRangeParameterEnabled(true)    // Range 파라미터 요청 활성화
+         .setRnParameterEnabled(true)       // RN 파라미터(요청번호) 요청 활성화
+     return CustomMediaSourceFactory(context, customHttpDataSource)
+ }
+
+
+/**
+ * CustomMediaSourceFactory
+ * - CustomHttpDataSource.Factory 기반으로 DASH 스트림 재생을 위한 MediaSource.Factory 구현
+ * - Video/Audio DASH Manifest를 받아서 각 스트림을 MergingMediaSource로 결합
+ */
+@OptIn(UnstableApi::class)
+class CustomMediaSourceFactory(
+    private val context: Context,
+    private val dataSourceFactory: CustomHttpDataSource.Factory
+) : MediaSource.Factory {
+
+    // 네트워크 대역폭 측정 (적응형 스트리밍 품질 판단)
+    private val bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
+
+    // Media 데이터 캐시 객체 (반복 재생 시 네트워크 부하 최소화)
+    private val cache: SimpleCache = instantiateCacheIfNeeded(context)
+
+    // 캐시 + HTTP 데이터소스 Factory (DASH 청크/조각 단위 캐싱 지원)
+    private val cacheFactory = CacheDataSource.Factory()
+        .setUpstreamDataSourceFactory(dataSourceFactory)
+        .setCache(cache)
+
+    // DASH Chunk 스트리밍용 Factory (영상 조각 단위 스트리밍)
+    private val defaultDashChunkSourceFactory = DefaultDashChunkSource.Factory(cacheFactory)
+
+    // YouTube DASH 스트림을 위한 MediaSource Factory
+    private val youtubeDashMediaSource = DashMediaSource.Factory(
+        defaultDashChunkSourceFactory,
+        cacheFactory
+    )
+
+    /**
+     * DASH 스트림용 MediaSource 생성
+     * - Video, Audio의 DASH Manifest 및 Uri를 받아 각각의 MediaSource 생성
+     * - 둘 다 있을 경우 MergingMediaSource로 결합하여 동기화 재생
+     */
+    override fun createMediaSource(mediaItem: MediaItem): MediaSource {
+        val extras = mediaItem.mediaMetadata.extras
+
+        val videoManifestString = extras?.getString("videoManifestString")
+        val audioManifestString = extras?.getString("audioManifestString")
+        val videoUri = extras?.getString("videoUrl")
+        val audioUri = extras?.getString("audioUrl")
+
+        val videoMediaItem = MediaItem.Builder()
+            .setUri(videoUri?.toUri())
+            .setMediaId(mediaItem.mediaId)
+            .setMediaMetadata(mediaItem.mediaMetadata)
+            .build()
+
+        val audioMediaItem = MediaItem.Builder()
+            .setUri(audioUri?.toUri())
+            .setMediaId(mediaItem.mediaId)
+            .setMediaMetadata(mediaItem.mediaMetadata)
+            .build()
+
+        // Video DASH MediaSource 생성
+        val videoMediaSource = youtubeDashMediaSource.createMediaSource(
+            createDashManifest(videoManifestString, null),
+            videoMediaItem
+        )
+
+        // Audio DASH MediaSource 생성 (manifest 없으면 skip)
+        val audioMediaSource = audioManifestString?.let {
+            youtubeDashMediaSource.createMediaSource(
+                createDashManifest(it, null),
+                audioMediaItem
+            )
+        }
+
+        // Video/Audio 동기화 결합 (둘 다 있으면 MergingMediaSource)
+        return when {
+            videoMediaSource != null && audioMediaSource != null ->
+                MergingMediaSource(true, videoMediaSource, audioMediaSource)
+            videoMediaSource != null -> videoMediaSource
+            audioMediaSource != null -> audioMediaSource
+            else -> throw RuntimeException("No media sources could be created")
+        }
+    }
+
+    /**
+     * DASH Manifest 문자열을 파싱하여 DashManifest 객체 생성
+     */
+    @OptIn(UnstableApi::class)
+    private fun createDashManifest(
+        manifestContent: String?,
+        manifestUrl: String?
+    ): DashManifest {
+        require(!manifestContent.isNullOrEmpty()) { "Manifest content is null or empty" }
+        val uri = manifestUrl?.toUri() ?: "".toUri()
+        val inputStream = ByteArrayInputStream(manifestContent.toByteArray(StandardCharsets.UTF_8))
+        return DashManifestParser().parse(uri, inputStream)
+    }
+}
+
+
+```
+
+---
+
+## 실행 흐름 요약
+
+#### 1. **화질 변경/재생 요청**
+  - UI에서 사용자가 원하는 화질(예: 1080p, 720p 등) 선택
+  - 해당 화질의 `VideoOnlyStream`, `AudioOnlyStream` 정보 조회
+
+#### 2. **Progressive → DASH 변환(MPD Manifest 생성)**
+  - 각 스트림의 progressive URL과 itagItem, duration을 기반으로 **DASH Manifest(MPD)** 파일(문자열)을 생성
+
+#### 3. **MediaItem 메타데이터에 DASH 정보 주입**
+  - 생성한 DASH Manifest 파일 및 URL 정보를 **MediaItem의 메타데이터에 저장**
+
+#### 4. **ExoPlayer에 MediaItem 추가**
+  - `ExoPlayer.replaceMediaItem()` 등으로 플레이어에 MediaItem 등록
+
+#### 5. **CustomMediaSourceFactory의 동작**
+  - ExoPlayer는 `MediaSource.Factory`로 등록된 **CustomMediaSourceFactory**를 통해 `createMediaSource(mediaItem)` 호출
+  - 내부에서 아래 작업 수행:
+    - 메타데이터에서 DASH Manifest 파일, URL 추출
+    - Media3의 `DashManifestParser`로 manifest 문자열 파싱 → `DashManifest` 객체 생성
+    - Video/Audio 각각에 대해 **DASH MediaSource** 생성
+    - 둘 다 있으면 `MergingMediaSource`로 동기화 결합
+
+#### 6. **CustomHttpDataSource의 역할**
+  - DASH MediaSource 생성 과정에서 **CustomHttpDataSource.Factory**가 HTTP 요청 URL에 range/rn 등 파라미터를 동적으로 삽입
+  - YouTube CDN의 throttling 회피 및 안정적 스트리밍 지원
+
+#### 7. **플레이어 재생 및 실시간 네트워크/버퍼링 모니터링**
+  - ExoPlayer가 동기화된 Video/Audio 스트림을 **최적화된 네트워크 환경**에서 병목 없이 재생
+
+--- 
+
+## 구현 결과
+
+
+https://github.com/user-attachments/assets/49e0231e-859d-4f84-92a1-48999b248e07
 
 
 
