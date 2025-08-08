@@ -138,6 +138,7 @@ Media3의 `Player.Lister`, `DefaultLoadControl`, `TransferListener`을 통해 �
                         .setMediaMetadata(updatedMetadata)
                         .build()
 
+                    // player에 mediaItem 적용
                     ctrl.replaceMediaItem(currentIndex, updatedMediaItem)
             }
 ```
