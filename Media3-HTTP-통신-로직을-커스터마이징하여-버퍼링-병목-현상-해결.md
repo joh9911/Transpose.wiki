@@ -94,8 +94,8 @@ Media3의 `Player.Lister`, `DefaultLoadControl`, `TransferListener`을 통해 �
 - 실제로는 DASH 규격에 맞는 DataSource 및 요청 파라미터를 적용해야 정상적인 재생 및 화질 변경 기능을 구현할 수 있습니다.
 
 #### 참고: 
-- [NewPipe PR #9948](https://github.com/TeamNewPipe/NewPipe/pull/9948)
 - [NewPipeExtractor PR #810](https://github.com/TeamNewPipe/NewPipeExtractor/pull/810)
+- [NewPipe PR #9948](https://github.com/TeamNewPipe/NewPipe/pull/9948)
 
 ---
 
