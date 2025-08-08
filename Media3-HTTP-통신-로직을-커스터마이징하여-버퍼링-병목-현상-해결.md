@@ -367,6 +367,7 @@ class CustomMediaSourceFactory(
 
     /**
      * DASH 스트림용 MediaSource 생성
+     * - Player가 MediaItem을 받았을 때, source 생성을 위해 내부적으로 호출되는 매소드
      * - Video, Audio의 DASH Manifest 및 Uri를 받아 각각의 MediaSource 생성
      * - 둘 다 있을 경우 MergingMediaSource로 결합하여 동기화 재생
      */
