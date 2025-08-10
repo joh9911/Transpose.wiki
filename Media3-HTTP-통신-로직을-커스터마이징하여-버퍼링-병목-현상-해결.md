@@ -465,6 +465,27 @@ class CustomMediaSourceFactory(
 #### 7. **플레이어 재생 및 실시간 네트워크/버퍼링 모니터링**
   - ExoPlayer가 동기화된 Video/Audio 스트림을 **최적화된 네트워크 환경**에서 병목 없이 재생
 
+
+```Kotlin
+[UI 화질 변경] 
+    ↓
+[Progressive → DASH Manifest 생성]
+    ↓
+[MediaItem.extras에 DASH 정보 저장]
+    ↓
+[ExoPlayer에 MediaItem 추가]
+    ↓
+[CustomMediaSourceFactory.createMediaSource()]
+    ↓
+    - DASH Manifest 파싱
+    - Video/Audio DASH MediaSource 생성
+    - MergingMediaSource 결합
+    ↓
+[CustomHttpDataSource로 HTTP 요청 최적화]
+    ↓
+[ExoPlayer가 최종 재생]
+```
+
 --- 
 
 ## 구현 결과
