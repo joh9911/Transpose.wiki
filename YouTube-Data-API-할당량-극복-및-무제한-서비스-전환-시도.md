@@ -106,7 +106,6 @@ https://github.com/user-attachments/assets/eef5dad4-162e-401a-bec1-43665e515e88
 
 ## 프로젝트 문제 해결 모아보기:
 
-- [사용자 피드백 기반 개선](https://www.notion.so/149c937cfcf98077b926e66dfcb077b7)
 - [백그라운드 데이터 로딩 기법 탐구](https://github.com/joh9911/Transpose/wiki/%EB%B0%B1%EA%B7%B8%EB%9D%BC%EC%9A%B4%EB%93%9C-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%A1%9C%EB%94%A9-%EA%B8%B0%EB%B2%95-%ED%83%90%EA%B5%AC)
 
 
