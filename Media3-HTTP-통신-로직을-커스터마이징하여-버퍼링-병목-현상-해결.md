@@ -1,7 +1,7 @@
 ## 문제 상황
 
 ### 기존 방식
-- 기본 `VideoStream` URL을 `MediaItem`에 직접 전달하여 360p 고정 화질로만 재생했습니다.
+- 기본 `VideoStream` URL을 ExoPlayer의 `MediaItem`에 직접 전달하여 360p 고정 화질로만 재생했습니다.
 - Progressive 스트리밍 방식을 사용하여 로컬 파일 재생과 호환되어, 구현이 간단하고 안정적인 재생이 가능했습니다.
 
 ### 문제점
